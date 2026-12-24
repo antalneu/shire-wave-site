@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shire Wave: artificial reef wave simulator</title>
+<meta name="description" content="Place 4 by 4 ft artificial reefs off a beach and watch a live wave simulation show how much they calm the water.">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23006d77'/%3E%3Cpath d='M4 19c4 0 4-7 9-7s5 7 9 7 4-3 6-3' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
+</head>
+<body data-view="sea">
+<header><h1>Shire Wave</h1><button id="play">Film</button><button id="how">Accuracy</button><button id="share" aria-live="polite">Share</button></header>
+<main>
+<div class="left">
+  <section id="win" aria-label="The simulated sea">
+    <canvas id="sea" aria-label="Live simulation of the sea, the reefs and the beach"></canvas>
+    <canvas id="over" tabindex="0" role="application" aria-label="Reef map. Bracket keys choose a reef, arrow keys move it, R turns it, Delete removes it."></canvas>
+    <div id="slow" role="status" hidden><p id="slowT">This browser is using your computer's basic graphics chip, so the picture is less sharp.</p><button id="faster">Make it faster</button><button id="slowX">Hide</button></div>
+    <div id="tools"><p id="hint">Drag a reef, or the dashed line.</p><div class="act"><button id="turn" disabled>Turn</button><button id="del" disabled>Remove</button></div></div>
+    <nav class="views" aria-label="View"><button data-v="sea" aria-pressed="true">Sea</button><button data-v="map" aria-pressed="false">Map</button><button data-v="under" aria-pressed="false">Under water</button></nav>
+  </section>
+  <section id="cut" aria-label="Result and side view">
+    <div class="read"><b id="mP"></b><p id="mW"></p><p id="mAB"></p><p id="mT" class="note"></p><button id="try" class="link" hidden>One reef is too small. Try 8 rows</button></div>
+    <div class="stage"><canvas id="cutBack"></canvas><canvas id="cutReef"></canvas><canvas id="cutFront"></canvas></div>
+  </section>
+</div>
+<section id="panel" aria-label="Reefs and water">
+  <div class="scroll">
+    <h2 class="title">Build your reef</h2><p class="lead">Pick a layout and a sea. Watch the waves change.</p>
+    <h3>Layout</h3>
+    <div class="grid" role="group" aria-label="Layout"><button data-l="one">One reef</button><button data-l="arc">Arc</button><button data-l="stagger">Staggered</button><button data-l="rows3">3 rows</button><button data-l="rows8">8 rows</button><button data-l="cascade">Cascade</button></div>
+    <h3>Sea</h3>
+    <div class="pre" role="group" aria-label="Kind of sea"><button data-w="8">Calm<small>8 knots</small></button><button data-w="18">Breezy<small>18 knots</small></button><button data-w="40">Storm<small>40 knots</small></button></div>
+    <label class="only-wind">Wind<output for="wind"></output><input type="range" id="wind" min="4" max="45" step="1"></label>
+    <label class="only-direct">Wave height<output for="hs"></output><input type="range" id="hs" min="0.3" max="6.5" step="0.1"></label><label class="only-direct">Time between waves<output for="tp"></output><input type="range" id="tp" min="2.5" max="10" step="0.1"></label>
+    <label>Tide<output for="tide"></output><input type="range" id="tide" min="-1.5" max="3" step="0.1"></label>
+    <label>Sun height<output for="sun"></output><input type="range" id="sun" min="6" max="75" step="1"></label>
+    <button id="moreB" class="link" aria-expanded="false" aria-controls="more">More settings</button>
+    <div id="more" hidden>
+      <label>Wave direction<output for="dir"></output><input type="range" id="dir" min="-45" max="45" step="1"></label>
+      <label class="only-wind">Open sea the wind blows over<output for="fetch"></output><input type="range" id="fetch" min="2" max="120" step="1"></label>
+      <div class="seg" role="group" aria-label="How to set the waves"><button data-m="wind" aria-pressed="true">From wind</button><button data-m="direct" aria-pressed="false">Set waves directly</button></div>
+      <p id="seaText" class="note" aria-live="polite"></p>
+      <h3>Water clarity</h3><div class="seg" role="group" aria-label="Water clarity"><button data-c="0" aria-pressed="true">Clear</button><button data-c="1" aria-pressed="false">Coastal</button><button data-c="2" aria-pressed="false">Murky</button></div>
+      <h3>More layouts</h3><div class="seg" role="group" aria-label="More layouts"><button data-l="row">Row</button><button data-l="groups">Groups</button></div>
+      <h3>Reef type</h3><div class="seg" role="group" aria-label="Reef type"><button data-k="own" aria-pressed="true">Your reef</button><button data-k="dense" aria-pressed="false">Denser reef</button></div>
+      <p id="kNote" class="note" role="status" hidden>An idea to test, not a real design. It resists water about as much as rock but is still drawn as your reef.</p>
+    </div>
+  </div>
+  <button id="add">Add reef</button>
+</section>
+</main>
+<div id="load"><p>Shire Wave</p><span id="msg" role="status">Starting the sea</span></div>
+<dialog id="speed" aria-labelledby="speedT"><form method="dialog"><h2 id="speedT" tabindex="-1" autofocus>Use the fast graphics card</h2><button>Close</button></form>
+<p>Many laptops have two graphics chips, and Chrome on Windows picks the basic one. If yours has an NVIDIA or AMD card as well, switch Chrome to it:</p>
+<ol><li>Copy this into Chrome's address bar and press Enter:<br><code>chrome://flags/#force-high-performance-gpu</code></li><li>Change the highlighted setting to Enabled.</li><li>Press Relaunch, then open this page again. This message goes away when it has worked.</li></ol>
+<p>In Edge, start the address with <code>edge://</code> instead. It uses more battery, so set it back to Default when you are done.</p></dialog>
+<dialog id="film" aria-labelledby="filmT"><form method="dialog"><h2 id="filmT" tabindex="-1" autofocus>Same waves, three layouts</h2><button>Close</button></form>
+<video muted loop playsinline controls preload="none" poster="assets/film/arc.jpg" aria-label="A cut-out block of sea with an arc of reefs. Waves rise, break over the reefs and calm down behind them."></video>
+<div class="seg" role="group" aria-label="Choose a layout"><button data-f="arc" aria-pressed="true">Arc<small>11 reefs in two rows</small></button><button data-f="staggered" aria-pressed="false">Staggered<small>14 reefs with open gaps</small></button><button data-f="rows" aria-pressed="false">Three curved rows<small>22 reefs side by side</small></button></div>
+<p class="note">Real 3D water, calculated around the exact shape of the reef: waves about 2 ft high, 3 seconds apart, at low tide. The films show how the water behaves. For measured wave heights, use the simulator.</p></dialog>
+<dialog id="about" aria-labelledby="aboutT"><form method="dialog"><h2 id="aboutT" tabindex="-1" autofocus>How accurate is this?</h2><button>Close</button></form>
+<p>The water is not an animation. Your graphics card solves the Madsen and Sørensen (1992) wave equations over 420 × 315 ft of coast, about <span id="hz">134</span> times a second, twice: once with your reefs and once without them. The readings compare the two.<span id="gridT"></span></p>
+<h3>Checked against known answers</h3>
+<table><thead><tr><th>Test</th><th>Simulator</th><th>Known answer</th></tr></thead><tbody>
+<tr><td>Speed of a 6 s wave in 33 ft of water</td><td>26.5 ft/s</td><td>26.5 ft/s</td></tr><tr><td>Height kept by a wave crossing at 45°</td><td>99.8%</td><td>100%</td></tr><tr><td>Growth of a wave from 33 ft to 6.6 ft of water</td><td>× 1.18</td><td>× 1.19</td></tr><tr><td>Run-up of a wave on a beach</td><td>0.96 ft</td><td>1.02 ft</td></tr><tr><td>Storm waves breaking in 5.2 ft of water</td><td>4.0 ft</td><td>4.2 ft</td></tr><tr><td>The same waves in 2.8 ft of water</td><td>2.8 ft</td><td>2.6 ft</td></tr><tr><td>Speed of the shortest waves it carries</td><td>11.7 ft/s</td><td>11.2 ft/s</td></tr><tr><td>Water gained or lost in 30 s</td><td>none measurable</td><td>none</td></tr></tbody></table>
+<h3>The reef</h3>
+<p>The model is your Rhino file at six times its size: 4 × 4 ft and 2.74 ft tall. About 70% of its volume is open, and from the front it blocks about 85% of the view. The simulator treats each reef as a block of resistance with that height, footprint and openness.</p>
+<p>In “Cascade” the reefs are stacks of your single piece, 7 high on the sea side down to 2 high. Each stack resists the water up to its own height. The simulator works with the average current from top to bottom, so it may understate what tall stacks do near the surface. It does not check whether a stack would stay standing.</p>
+<p>The strength of the resistance is fitted to a published formula from flume tests of hollow breakwaters (van Gent and others, 2023). With one unbroken row the simulator is within 2 points of that formula, because it was fitted to it. For three rows it removes more: 74% of the wave height gets through in 4.3 ft of water, where the formula gives 81% for hollow structures and 53% for rock.</p>
+<p>Your reef has not been tested in a flume. Single reefs and layouts with gaps have no test to compare with, and the simulator may overstate them. Treat every reading as an estimate.</p>
+<p>“Denser reef” in More settings is not a real design. It raises the resistance to about that of a rock breakwater, to show what smaller or fewer holes could do. The picture keeps your reef's shape.</p>
+<h3>The readings</h3>
+<p>Both heights are taken at the same place, 2 to 11 ft behind the last reef in line with the selected one: once with your reefs and once in the same sea without them. The effect fades further back. One reef calms only the water just behind it. Long layouts of several rows, with tops near the surface, do much more.</p>
+<h3>What it leaves out</h3>
+<p>Breaking waves become foaming bores; the curling lip and spray are not modelled. Waves shorter than about 25 ft are drawn for looks but do not push on the reefs or count in the readings. Jets of water through the holes are not modelled, and currents through gaps are not checked.</p>
+<p>The sand never moves, so it cannot show scour or whether the beach would grow. Some underwater breakwaters have made erosion worse. It also does not check whether a reef would slide, tip, sink or break. A solid concrete reef this size weighs about 2,000 lb; a study of similar reefs on an exposed beach recommended about 6,000 lb each. A coastal engineer has to design a real one.</p>
+<p><a href="tests/index.html" target="_blank" rel="noopener">Run the tests on this computer</a></p></dialog>
+<script type="module" src="src/app.js"></script>
+</body></html>
