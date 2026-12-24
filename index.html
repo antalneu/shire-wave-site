@@ -13,9 +13,9 @@
 <div class="left">
   <section id="win" aria-label="The simulated sea">
     <canvas id="sea" aria-label="Live simulation of the sea, the reefs and the beach"></canvas>
-    <canvas id="over" tabindex="0" role="application" aria-label="Reef map. Bracket keys choose a reef, arrow keys move it, R turns it, Delete removes it."></canvas>
+    <canvas id="over" tabindex="0" role="application" aria-label="Reef map. Bracket keys choose a reef, Control A selects all. Arrow keys move what is selected, R turns it, Delete removes it, Escape deselects."></canvas>
     <div id="slow" role="status" hidden><p id="slowT">This browser is using your computer's basic graphics chip, so the picture is less sharp.</p><button id="faster">Make it faster</button><button id="slowX">Hide</button></div>
-    <div id="tools"><p id="hint">Drag a reef, or the dashed line.</p><div class="act"><button id="turn" disabled>Turn</button><button id="del" disabled>Remove</button></div></div>
+    <div id="tools"><p id="hint">Drag a reef, or the dashed line.</p><div class="act"><button id="all">Select all</button><button id="turn" disabled>Turn</button><button id="del" disabled>Remove</button></div></div>
     <nav class="views" aria-label="View"><button data-v="sea" aria-pressed="true">Sea</button><button data-v="map" aria-pressed="false">Map</button><button data-v="under" aria-pressed="false">Under water</button></nav>
   </section>
   <section id="cut" aria-label="Result and side view">
